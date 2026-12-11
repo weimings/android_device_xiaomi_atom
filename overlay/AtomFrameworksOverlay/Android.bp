@@ -1,0 +1,8 @@
+// Copyright (C) 2026 weimings <12570243+weimings@users.noreply.github.com>
+// SPDX-License-Identifier: MIT
+
+runtime_resource_overlay {
+    name: "AtomFrameworksOverlay",
+    vendor: true,
+    certificate: "platform",
+}

@@ -1,0 +1,10 @@
+# Redmi 10X 5G (atom) vendor sepolicy.
+# SELinux is permissive during bring-up (androidboot.selinux=permissive);
+# these labels let the platform policy treat the partitions correctly.
+
+/dev/block/by-name/userdata     u:object_r:userdata_block_device:s0
+/dev/block/by-name/metadata     u:object_r:metadata_block_device:s0
+/dev/block/by-name/super        u:object_r:super_block_device:s0
+/dev/block/by-name/misc         u:object_r:misc_block_device:s0
+/dev/block/by-name/frp          u:object_r:frp_block_device:s0
+/dev/block/by-name/boot         u:object_r:boot_block_device:s0

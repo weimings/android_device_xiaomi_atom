@@ -1,0 +1,79 @@
+# Redmi 10X 5G (atom): USB gadget for adb (configfs + FunctionFS).
+# UDC: 11201000.usb (MTU3). The port is dual-role; force device role.
+
+on early-init
+    mount configfs none /config
+
+on init
+    write /sys/class/usb_role/11201000.usb-role-switch/role device
+    setprop sys.usb.controller 11201000.usb
+    setprop sys.usb.configfs 1
+
+    mkdir /config/usb_gadget/g1 0770 shell shell
+    write /config/usb_gadget/g1/idVendor 0x18d1
+    write /config/usb_gadget/g1/bcdDevice 0x0223
+    write /config/usb_gadget/g1/bcdUSB 0x0200
+    mkdir /config/usb_gadget/g1/strings/0x409 0770
+    write /config/usb_gadget/g1/strings/0x409/serialnumber ${ro.serialno:-atom}
+    write /config/usb_gadget/g1/strings/0x409/manufacturer ${ro.product.manufacturer}
+    write /config/usb_gadget/g1/strings/0x409/product ${ro.product.model}
+    mkdir /config/usb_gadget/g1/functions/ffs.adb
+    mkdir /config/usb_gadget/g1/functions/ffs.mtp
+    mkdir /config/usb_gadget/g1/functions/ffs.ptp
+    mkdir /config/usb_gadget/g1/configs/b.1 0770 shell shell
+    mkdir /config/usb_gadget/g1/configs/b.1/strings/0x409 0770 shell shell
+    write /config/usb_gadget/g1/configs/b.1/MaxPower 500
+    write /config/usb_gadget/g1/os_desc/b_vendor_code 0x1
+    write /config/usb_gadget/g1/os_desc/qw_sign "MSFT100"
+    symlink /config/usb_gadget/g1/configs/b.1 /config/usb_gadget/g1/os_desc/b.1
+
+    mkdir /dev/usb-ffs 0775 shell shell
+    mkdir /dev/usb-ffs/adb 0770 shell shell
+    mount functionfs adb /dev/usb-ffs/adb uid=2000,gid=2000
+    mkdir /dev/usb-ffs/mtp 0770 mtp mtp
+    mkdir /dev/usb-ffs/ptp 0770 mtp mtp
+    mount functionfs mtp /dev/usb-ffs/mtp uid=1024,gid=1024
+    mount functionfs ptp /dev/usb-ffs/ptp uid=1024,gid=1024
+
+    # bring-up 备用通道: ACM 串口 + root shell, 不依赖 adbd。
+    # 用 f9: 系统的 init.usb.configfs.rc 只清理 f1-f3。
+    mkdir /config/usb_gadget/g1/functions/acm.gs0
+    symlink /config/usb_gadget/g1/functions/acm.gs0 /config/usb_gadget/g1/configs/b.1/f9
+    write /config/usb_gadget/g1/idProduct 0x4ee7
+    write /config/usb_gadget/g1/UDC ${sys.usb.controller}
+    wait /dev/ttyGS0 5
+    start atom_console
+
+# ttyGS0 来得晚时 on init 中的 start 会失败, 这里再补启动 (已运行则无影响)
+on boot
+    start atom_console
+
+on property:sys.usb.ffs.ready=1
+    start atom_console
+
+on property:sys.usb.config=adb && property:sys.usb.configfs=1
+    write /config/usb_gadget/g1/idProduct 0x4ee7
+
+on property:sys.usb.config=mtp,adb && property:sys.usb.configfs=1
+    write /config/usb_gadget/g1/idProduct 0x4ee2
+
+# adbd 就绪后系统规则会 link ffs.adb 并写 UDC; ACM 已经绑定着 UDC, 那次写入
+# 返回 EBUSY。主线内核只认空串为解绑 ("none" 会被当成 UDC 名字), init 的
+# write 写不出空串, 所以用 shell 解绑后重新绑定成 adb + ACM。
+on property:sys.usb.ffs.ready=1 && property:sys.usb.config=adb && property:sys.usb.configfs=1
+    start atom_usb_rebind
+
+service atom_usb_rebind /system/bin/sh -c "echo > /config/usb_gadget/g1/UDC; ln -sf /config/usb_gadget/g1/functions/ffs.adb /config/usb_gadget/g1/configs/b.1/f1; echo 11201000.usb > /config/usb_gadget/g1/UDC"
+    user root
+    group root
+    seclabel u:r:su:s0
+    oneshot
+    disabled
+
+# 主机上: picocom /dev/ttyACM0, 可执行 reboot bootloader / reboot recovery
+service atom_console /system/bin/sh
+    console ttyGS0
+    user root
+    group root shell log readproc
+    seclabel u:r:su:s0
+    setenv HOSTNAME atom-acm

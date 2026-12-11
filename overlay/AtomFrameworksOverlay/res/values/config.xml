@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 weimings <12570243+weimings@users.noreply.github.com>
+     SPDX-License-Identifier: MIT
+
+     Values from the stock MIUI V13.0.8.0.SJHCNXM overlays
+     (product/overlay/AospFrameworkResOverlay.apk, DevicesAndroidOverlay.apk).
+-->
+<resources>
+    <!-- No hardware navigation keys: show the navigation bar (gesture handle,
+         edge back gesture). -->
+    <bool name="config_showNavigationBar">true</bool>
+
+    <!-- Waterdrop notch at the top center, 90 x 69 px. -->
+    <string name="config_mainBuiltInDisplayCutout" translatable="false">M 0,0 H -45 V 69 H 45 V 0 H 0 Z</string>
+</resources>

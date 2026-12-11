@@ -1,0 +1,7 @@
+<!--
+    Redmi 10X 5G (atom), mainline Linux.
+    HALs with AIDL services declare themselves through VINTF fragments
+    installed by their own modules; this manifest only sets the target level.
+-->
+<manifest version="1.0" type="device" target-level="202404">
+</manifest>

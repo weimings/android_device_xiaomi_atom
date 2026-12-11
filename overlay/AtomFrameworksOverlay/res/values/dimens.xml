@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 weimings <12570243+weimings@users.noreply.github.com>
+     SPDX-License-Identifier: MIT
+
+     Values from the stock MIUI V13.0.8.0.SJHCNXM DevicesAndroidOverlay.apk.
+-->
+<resources>
+    <dimen name="rounded_corner_radius">98px</dimen>
+    <dimen name="rounded_corner_radius_top">98px</dimen>
+    <dimen name="rounded_corner_radius_bottom">98px</dimen>
+    <!-- Same height as the notch -->
+    <dimen name="status_bar_height_portrait">69px</dimen>
+</resources>

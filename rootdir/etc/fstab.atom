@@ -1,0 +1,13 @@
+# Redmi 10X 5G (atom), mainline Linux.
+# No data encryption during bring-up (no TEE under mainline).
+
+#<src>                    <mnt_point>  <type> <mnt_flags>                                  <fs_mgr_flags>
+system                    /system      ext4   ro,barrier=1                                 wait,logical,first_stage_mount
+system_ext                /system_ext  ext4   ro,barrier=1                                 wait,logical,first_stage_mount
+product                   /product     ext4   ro,barrier=1                                 wait,logical,first_stage_mount
+vendor                    /vendor      ext4   ro,barrier=1                                 wait,logical,first_stage_mount
+/dev/block/by-name/metadata /metadata  ext4   noatime,nosuid,nodev,discard                 wait,check,formattable,first_stage_mount
+/dev/block/by-name/userdata /data      ext4   noatime,nosuid,nodev,noauto_da_alloc,discard wait,check,formattable,latemount,quota,reservedsize=128m
+/dev/block/by-name/misc   /misc        emmc   defaults                                     defaults
+# 原厂 persist (扬声器校准等, 每台手机不同): 只读, noload 不回放日志, 不修改分区
+/dev/block/by-name/persist /mnt/vendor/persist ext4 ro,noatime,nosuid,nodev,noexec,noload wait,nofail

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 weimings <12570243+weimings@users.noreply.github.com>
+     SPDX-License-Identifier: MIT
+
+     Value from the stock MIUI V13.0.8.0.SJHCNXM DevicesOverlay.apk.
+-->
+<resources>
+    <!-- Keep the status bar content clear of the 98 px rounded corners -->
+    <dimen name="rounded_corner_content_padding">56px</dimen>
+</resources>

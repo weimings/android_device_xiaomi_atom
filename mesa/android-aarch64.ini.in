@@ -1,0 +1,25 @@
+# Meson 交叉编译配置: NDK r27c -> Android arm64 (API 34)
+# 写法取自 Mesa docs/android.rst (Mesa 26.3, MIT 许可), 改了 NDK 路径、去掉 ccache
+# 模板: build-mesa-android.sh 把 @NDK@ 换成 $NDK 后生成实际的交叉编译文件
+[constants]
+ndk_path = '@NDK@'
+bin = ndk_path / 'toolchains/llvm/prebuilt/linux-x86_64/bin'
+
+[binaries]
+ar = bin / 'llvm-ar'
+c = [bin / 'aarch64-linux-android34-clang']
+cpp = [bin / 'aarch64-linux-android34-clang++', '-fno-exceptions', '-fno-unwind-tables', '-fno-asynchronous-unwind-tables', '--start-no-unused-arguments', '-static-libstdc++', '--end-no-unused-arguments']
+c_ld = 'lld'
+cpp_ld = 'lld'
+strip = bin / 'llvm-strip'
+pkg-config = '/usr/bin/pkg-config'
+
+[properties]
+# 不让交叉编译误用主机的 .pc 文件
+pkg_config_libdir = ''
+
+[host_machine]
+system = 'android'
+cpu_family = 'aarch64'
+cpu = 'armv8'
+endian = 'little'

@@ -1,0 +1,65 @@
+# Redmi 10X 5G (atom), mainline Linux.
+
+import /vendor/etc/init/hw/init.atom.usb.rc
+
+on early-init
+    # Kernel modules shipped in /vendor/lib/modules (panfrost, touch, sensors, ...)
+    exec_background u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor/lib/modules -b --all=/vendor/lib/modules/modules.load
+
+on fs
+    mkdir /mnt/vendor/persist 0771 system system
+    mount_all /vendor/etc/fstab.atom --early
+
+on late-fs
+    mount_all /vendor/etc/fstab.atom --late
+
+on post-fs
+    # set RLIMIT_MEMLOCK to 64MB
+    setrlimit 8 67108864 67108864
+
+on boot
+    # 内核无绑定工作队列 (simpledrm 每帧的整屏拷贝在这里) 只放在大核 (cpu4-7):
+    # 在 A55 上一次刷新约 15-30 ms, A76 上约 5 ms
+    write /sys/devices/virtual/workqueue/cpumask f0
+    # Bring-up: keep the console quiet only after boot completes
+    write /proc/sys/kernel/printk 7
+
+on property:sys.boot_completed=1
+    write /proc/sys/kernel/printk 3
+
+# bring-up 兜底 (rtc_mt6397.lk_fallback_timeout): 开机完成, 或主机通过 adb
+# 写 lk_boot_ok (flash 脚本在 adb 连上后自动写), 才清除 "下次进 recovery" 标志。
+# adbd 运行不代表 USB 可用, 所以不能用 init.svc.adbd 作为条件。
+on property:sys.boot_completed=1
+    write /sys/bus/platform/devices/mt6359-rtc/lk_boot_ok 1
+
+# bring-up: 允许 adb root (Lineage adb_root 服务的开关, 默认关闭)
+on post-fs-data
+    mkdir /data/adbroot 0700 root root
+    write /data/adbroot/enabled 1
+
+# bring-up: 禁止系统休眠。主线内核没有 Android 的 "插着 USB 不休眠" 机制,
+# 深度休眠后 USB (adb、ACM) 断开, 兜底定时器也停止计时。
+on early-init
+    write /sys/power/wake_lock atom_bringup
+    # adbd 直接以 root 启动, 不需要 adb root (它会重启 adbd, USB 断开重连)
+    setprop service.adb.root 1
+
+# bring-up: init.rc 把控制台日志级别设为 3, 只有错误才写入 ramoops (pstore),
+# 崩溃前的日志看不到。改回 7 (KERN_DEBUG 以外的全部)。
+on late-init
+    write /proc/sys/kernel/printk "7 4 1 7"
+
+on property:sys.boot_completed=1
+    write /proc/sys/kernel/printk "7 4 1 7"
+
+# bring-up: 保存上一次启动的 pstore 日志, 然后清空 pstore。
+# 实测 ramoops 控制台区里有上一次主线内核的有效记录时, 本次启动的日志保存不下来;
+# 删除记录 (ramoops 会清零该区域) 后写入的内容可以保存。原因待查。
+on post-fs-data
+    mkdir /data/vendor/pstore 0750 root log
+    exec_background - root root -- /vendor/bin/atom-pstore-save.sh
+
+# 扬声器路由和 CS35L41 保护 DSP (atom-audio-route.sh); 声卡在音频 HAL 启动前已经注册
+on property:init.svc.vendor.audio-hal-aidl=running
+    exec_background - root audio -- /vendor/bin/atom-audio-route.sh
