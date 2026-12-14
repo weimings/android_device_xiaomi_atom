@@ -15,7 +15,7 @@ drm_hwcomposer、minigbm。没有 TEE、基带和相机，不适合日常使用�
 | 功能 | 状态 | 说明 |
 |---|---|---|
 | 显示 | 可用 | MediaTek DRM（OVL0 → RDMA0 → DSI0 → S6E8FC01），DSI 1188 Mb/s，59.86 Hz，OVL 多平面叠加 |
-| GPU | 可用 | GLES：Mesa Panfrost；Vulkan 1.3：PanVK v9。HWUI 和 SurfaceFlinger 用 Vulkan 渲染 |
+| GPU | 可用 | GLES：Mesa Panfrost；Vulkan 1.3：PanVK v9（可换成 Valkyrie，见 [mesa/README.md](mesa/README.md)）。HWUI 和 SurfaceFlinger 用 Vulkan 渲染 |
 | 触摸 | 可用 | |
 | 按键 | 可用 | 电源键、音量键 |
 | 导航 | 可用 | 导航栏、手势和边缘返回 |
@@ -56,6 +56,7 @@ LK 只接受带原厂 DTB 的 header v2 boot.img，并且会改写 DTB。所以 
 | kernel/xiaomi/atom | https://github.com/weimings/android_kernel_xiaomi_atom | atom-7.3.8-dev |
 | external/minigbm | AOSP 原仓库，打上 `patches/external/minigbm/` 的补丁 | android-17.0.0_r1 |
 | Mesa（不在源码树里） | https://github.com/weimings/mesa-panvk-g57 | atom-kernel-7.3.8-dev |
+| Valkyrie（可选，不在源码树里） | https://github.com/weimings/valkyrie | atom-kernel-7.3.8-dev |
 | vendor/xiaomi/atom | 不提供，用 `extract-files.py` 从原厂系统提取 | |
 | vendor/xiaomi/atom-mesa | 不提供，用 `mesa/build-mesa-android.sh install` 生成 | |
 | vendor/xiaomi/atom-lk | 不提供，用 `extract-lk-dtb.sh` 从手机提取 | |
@@ -118,6 +119,8 @@ gralloc 放弃 DRM master，父提交和应用方法见 [patches/external/minigb
        device/xiaomi/atom/mesa/build-mesa-android.sh all
    ```
 
+   可选：用 Valkyrie 替换 PanVK，见 mesa/README.md 的“可选：用 Valkyrie 替换 PanVK”。
+
 6. 编译：
 
    ```
@@ -167,4 +170,5 @@ fastboot reboot
 
 - Radiqal：MT6873/atom 的主线内核移植
 - Juan Manuel López Carrillo、ut-slayer：PanVK 的 v9（Mali-G57）移植
+- skiretic：Valkyrie（PanVK 的 v9 移植，Mesa main）
 - Mesa、LineageOS、AOSP、drm_hwcomposer、minigbm 的开发者

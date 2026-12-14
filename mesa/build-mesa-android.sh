@@ -107,6 +107,7 @@ if [ "$what" = install ] || [ "$what" = all ]; then
     sed "s|@MESA_REV@|$rev|" "$HERE/Android.bp.in" > "$V/Android.bp"
     cp "$HERE/atom-mesa.mk" "$V/atom-mesa.mk"
     ( cd "$V" && sha256sum lib64/*.so ) > "$V/SHA256SUMS"
+    echo "PanVK $rev" > "$V/VULKAN_DRIVER"    # build-valkyrie-android.sh install 会改成 Valkyrie
     echo "已生成 $V (Mesa $rev)"; cat "$V/SHA256SUMS"
 fi
 
