@@ -24,6 +24,14 @@ on boot
     # Bring-up: keep the console quiet only after boot completes
     write /proc/sys/kernel/printk 7
 
+# 屏幕亮度: 面板驱动的 DCS 背光 (14010000.dsi.0), 由 drm_hwcomposer (system/graphics) 写;
+# early-boot 在 HAL 服务 (class hal, on boot) 启动之前
+on early-boot
+    chown system graphics /sys/class/backlight/14010000.dsi.0/brightness
+    chown system graphics /sys/class/backlight/14010000.dsi.0/bl_power
+    chmod 0664 /sys/class/backlight/14010000.dsi.0/brightness
+    chmod 0664 /sys/class/backlight/14010000.dsi.0/bl_power
+
 on property:sys.boot_completed=1
     write /proc/sys/kernel/printk 3
 

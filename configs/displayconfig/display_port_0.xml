@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 weimings <12570243+weimings@users.noreply.github.com>
+     SPDX-License-Identifier: MIT
+
+     Display device config for the built-in S6E8FC01 panel (DSI, port 0).
+
+     "value" is the brightness Android sends to drm_hwcomposer (linear). The
+     panel backlight is non-linear, so drm_hwcomposer writes HLG(value) as the
+     DCS brightness level (0x51, 0..1023): 0.0000334 -> 1 %, 0.083333 -> 50 %.
+     The first point is the floor (1 % of the DCS range).
+
+     The nits are nominal (450 nits at full scale, proportional to the DCS
+     level); they have not been measured.
+-->
+<displayConfiguration>
+    <name>Samsung S6E8FC01 (Redmi 10X 5G)</name>
+    <screenBrightnessMap>
+        <point>
+            <value>0.0000334</value>
+            <nits>4.5</nits>
+        </point>
+        <point>
+            <value>0.020833</value>
+            <nits>112.5</nits>
+        </point>
+        <point>
+            <value>0.083333</value>
+            <nits>225.0</nits>
+        </point>
+        <point>
+            <value>0.264963</value>
+            <nits>337.5</nits>
+        </point>
+        <point>
+            <value>1.0</value>
+            <nits>450.0</nits>
+        </point>
+    </screenBrightnessMap>
+    <!-- 50 % of the DCS range -->
+    <screenBrightnessDefault>0.083333</screenBrightnessDefault>
+</displayConfiguration>

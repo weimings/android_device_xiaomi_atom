@@ -23,9 +23,9 @@ drm_hwcomposer、minigbm。没有 TEE、基带和相机，不适合日常使用�
 | 音频（扬声器） | 可用 | AOSP 默认 AIDL HAL；CS35L41 保护 DSP 加载原厂固件和本机校准 |
 | 电池 | 可用 | 电量显示（AOSP 示例 health HAL） |
 | USB、adb | 可用 | |
-| 息屏、亮屏 | 可用 | |
-| 亮度调节 | 不可用 | 内核没有背光设备，亮度固定为最大 |
-| 深度休眠、省电 | 不可用 | init.atom.rc 持有 `atom_bringup` wake_lock，系统不进入深度休眠 |
+| 息屏、亮屏 | 可用 | 含自动息屏 |
+| 亮度调节 | 可用 | 面板 DCS 背光（0x51，0 到 1023）。亮度条位置与面板级别一致，最低 1%（级别 10），见 `configs/displayconfig/display_port_0.xml` |
+| 深度休眠、省电 | 不可用 | init.atom.rc 持有 `atom_bringup` wake_lock，系统不进入深度休眠；CPU 空闲状态（cpuidle）未开启 |
 | 蓝牙 | 不可用 | 没有 HAL，相关进程反复崩溃 |
 | Wi-Fi | 不可用 | 主线缺少 connsys（BTIF/WMT/gen4m）驱动 |
 | 基带（通话、短信、移动数据） | 不可用 | |

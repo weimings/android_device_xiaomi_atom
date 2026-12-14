@@ -13,4 +13,14 @@
 
     <!-- Waterdrop notch at the top center, 90 x 69 px. -->
     <string name="config_mainBuiltInDisplayCutout" translatable="false">M 0,0 H -45 V 69 H 45 V 0 H 0 Z</string>
+
+    <!-- Brightness floor, in Android's linear brightness: drm_hwcomposer
+         writes HLG(value) to the panel (non-linear DCS backlight), so
+         0.0000334 is 1 % of the DCS range. The slider range itself comes
+         from /vendor/etc/displayconfig/display_port_0.xml. Lock screen
+         dimming goes to the same 1 %.
+         The float minimum is only used when the maximum is set as well. -->
+    <item name="config_screenBrightnessSettingMinimumFloat" format="float" type="dimen">0.0000334</item>
+    <item name="config_screenBrightnessSettingMaximumFloat" format="float" type="dimen">1.0</item>
+    <item name="config_screenBrightnessDimFloat" format="float" type="dimen">0.0000334</item>
 </resources>

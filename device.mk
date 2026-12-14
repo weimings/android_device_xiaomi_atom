@@ -51,6 +51,11 @@ PRODUCT_PACKAGES += \
 TARGET_VULKAN_SUPPORT := true
 TARGET_USES_VULKAN := true
 $(call inherit-product, vendor/xiaomi/atom-mesa/atom-mesa.mk)
+# Display device config: brightness range of the panel (10 % floor; the
+# DCS backlight is non-linear, see the panel driver)
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/configs/displayconfig/display_port_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/displayconfig/display_port_0.xml
+
 # Resource overlays: navigation bar, notch, rounded corners (stock values)
 PRODUCT_PACKAGES += \
     AtomFrameworksOverlay \
