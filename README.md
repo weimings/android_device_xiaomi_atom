@@ -55,6 +55,7 @@ LK 只接受带原厂 DTB 的 header v2 boot.img，并且会改写 DTB。所以 
 | device/xiaomi/atom | https://github.com/weimings/android_device_xiaomi_atom | atom-lineage-24.0-dev |
 | kernel/xiaomi/atom | https://github.com/weimings/android_kernel_xiaomi_atom | atom-7.3.8-dev |
 | external/minigbm | AOSP 原仓库，打上 `patches/external/minigbm/` 的补丁 | android-17.0.0_r1 |
+| build/make、vendor/lineage | LineageOS 原仓库，打上 `patches/build/make/`、`patches/vendor/lineage/` 的补丁（可选，加快增量整编） | lineage-24.0 |
 | Mesa（不在源码树里） | https://github.com/weimings/mesa-panvk-g57 | atom-kernel-7.3.8-dev |
 | Valkyrie（可选，不在源码树里） | https://github.com/weimings/valkyrie | atom-kernel-7.3.8-dev |
 | vendor/xiaomi/atom | 不提供，用 `extract-files.py` 从原厂系统提取 | |
@@ -89,6 +90,14 @@ gralloc 放弃 DRM master，父提交和应用方法见 [patches/external/minigb
    ```
 
    父提交是 ce79bbee67b3（android-17.0.0_r1）。每次 `repo sync` 后要重新打。
+
+   可选：给 build/make 和 vendor/lineage 打补丁，避免每次整编都重跑 Kati（不改文件的增量整编 723 秒降到 272 秒），
+   两个要一起打，见 [patches/build/make/README.md](patches/build/make/README.md)：
+
+   ```
+   cd build/make && git am ../../device/xiaomi/atom/patches/build/make/*.patch && cd ../..
+   cd vendor/lineage && git am ../../device/xiaomi/atom/patches/vendor/lineage/*.patch && cd ../..
+   ```
 3. 提取闭源文件。目前只需要 CS35L41 功放固件（见 `proprietary-files.txt`）：
 
    ```
@@ -160,6 +169,7 @@ fastboot reboot
   `frameworks/av/services/audiopolicy/config/audio_policy_configuration_generic.xml`，
   加了 bluetooth 模块，Apache-2.0。
 - `patches/external/minigbm/`：对 AOSP minigbm 的补丁，所改文件保留 Chromium OS 的版权和 BSD 风格许可。
+- `patches/build/make/`、`patches/vendor/lineage/`：对 LineageOS 编译系统的补丁，所改文件保留原来的 Apache-2.0 许可。
 
 不在本仓库里：
 

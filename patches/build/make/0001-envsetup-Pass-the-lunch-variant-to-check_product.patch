@@ -1,0 +1,49 @@
+From ee9cf09653adcc1a6d7be2b4146d5d9c29ef3c2f Mon Sep 17 00:00:00 2001
+From: weimings <12570243+weimings@users.noreply.github.com>
+Date: Tue, 15 Dec 2026 09:54:37 +0800
+Subject: [PATCH] envsetup: Pass the lunch variant to check_product
+
+check_product runs a dumpvars with an empty TARGET_BUILD_VARIANT,
+which release_config.mk treats as eng. Since Android 15, release-config
+writes out/soong/release-config/release_config-<product>-<release>.vars
+and the build fingerprint files from that dumpvars, so every lunch
+rewrites them for eng, and the dumpvars with the real variant right
+after rewrites them back. The content ends up the same but the mtime is
+new, so every build re-runs Kati ("release_config-...vars was modified,
+regenerating", about 1m40s here) and redoes build.prop, NOTICE files
+and the images that depend on them.
+
+Pass the variant lunch already parsed, so check_product's dumpvars uses
+the same variant as the build.
+
+Change in vendor/lineage: "build: Use the lunch variant in check_product".
+
+Change-Id: I0ea788008c568ce4da1f439921616c75ffe01798
+---
+ envsetup.sh | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/envsetup.sh b/envsetup.sh
+index 453df75726..274cbf69e5 100644
+--- a/envsetup.sh
++++ b/envsetup.sh
+@@ -594,14 +594,14 @@ function lunch()
+         fi
+     fi
+ 
+-    if ! check_product $product $release
++    if ! check_product $product $release $variant
+     then
+         # if we can't find a product, try to grab it off the LineageOS GitHub
+         T=$(gettop)
+         cd $T > /dev/null
+         vendor/lineage/build/tools/roomservice.py $product
+         cd - > /dev/null
+-        check_product $product $release
++        check_product $product $release $variant
+     else
+         T=$(gettop)
+         cd $T > /dev/null
+-- 
+2.53.0
+

@@ -1,0 +1,41 @@
+From 9d3f51a09698e16e1810f8b88ed656fe6daf1ca8 Mon Sep 17 00:00:00 2001
+From: weimings <12570243+weimings@users.noreply.github.com>
+Date: Tue, 15 Dec 2026 09:54:37 +0800
+Subject: [PATCH] build: Use the lunch variant in check_product
+
+check_product ran its dumpvars with an empty TARGET_BUILD_VARIANT,
+i.e. eng. release-config then rewrote the release config .vars and
+the build fingerprint files for eng, and lunch's dumpvars with the
+real variant wrote them back: same content, new mtime, so Kati was
+re-run on every build (about 1m40s here) and build.prop, NOTICE files
+and the images were redone.
+
+Use the variant lunch passes as the third argument. Callers that pass
+only two arguments keep the old behaviour.
+
+Test: lunch lineage_atom-cp2a-userdebug no longer changes the mtime of
+      out/soong/release-config/release_config-lineage_atom-cp2a.vars or
+      build_fingerprint-lineage_atom.txt; a no-change "m droid" went
+      from 723 s to 272 s (Kati: "No need to regenerate ninja file");
+      check_product still fails for a product that does not exist.
+Change-Id: I24ccca838e13aa8f89cad3f386f44e8b8927d81a
+---
+ build/envsetup.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/envsetup.sh b/build/envsetup.sh
+index 7a8d1d97..1b02f41a 100644
+--- a/build/envsetup.sh
++++ b/build/envsetup.sh
+@@ -21,7 +21,7 @@ function check_product()
+ 
+         TARGET_PRODUCT=$1 \
+         TARGET_RELEASE=$2 \
+-        TARGET_BUILD_VARIANT= \
++        TARGET_BUILD_VARIANT=$3 \
+         TARGET_BUILD_TYPE= \
+         TARGET_BUILD_APPS= \
+         _get_build_var_cached TARGET_DEVICE > /dev/null
+-- 
+2.53.0
+
