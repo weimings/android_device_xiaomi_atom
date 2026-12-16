@@ -1,0 +1,18 @@
+This repository is distributed under the GNU General Public License,
+version 2 (GPL-2.0). The full license text is in LICENSES/GPL-2.0.
+
+Each source file carries its own copyright and license notice, which takes
+precedence over this summary:
+
+- Files imported from MediaTek (btif/, wmt/, compat/mt-plat/mtk_wcn_cmb_stub.h)
+  keep their original MediaTek copyright and GPL-2.0 notices unchanged.
+  Files modified for this port have an added "Modified <date> ..." notice
+  after the original header.
+- Files derived from MediaTek headers (compat/mt-plat/mtk_io.h, mtk_lpae.h,
+  sync_write.h, wmt/common_main/linux/stp_uart_stub.c) carry the copyright
+  notice of the MediaTek file they were derived from, followed by a note
+  naming that file and describing the change.
+- Files written for this port are Copyright (C) 2026 weimings and licensed
+  GPL-2.0-only, as stated by their SPDX-License-Identifier line.
+
+See README.md for where each part comes from.

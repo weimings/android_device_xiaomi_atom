@@ -15,3 +15,11 @@ subsystem usbmisc
 
 # Factory reset protection
 /dev/block/by-name/frp    0660   system     system
+
+# Connectivity (MediaTek connsys, stock values)
+/dev/stpwmt               0660   system     system
+/dev/wmtdetect            0660   system     system
+/dev/fw_log_wmt           0660   system     system
+/dev/btif                 0600   system     system
+/dev/wmtWifi              0660   wifi       wifi
+/dev/fw_log_wifi          0660   wifi       wifi

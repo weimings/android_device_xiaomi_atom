@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 weimings <12570243+weimings@users.noreply.github.com>
+     SPDX-License-Identifier: MIT
+-->
+<resources>
+    <!-- Internet connectivity check (NetworkMonitor): the AOSP default
+         servers (connectivitycheck.gstatic.com, www.google.com) are not
+         reachable in China, so every Wi-Fi network stays "no internet".
+         Use the stock MIUI servers instead. The global settings
+         captive_portal_*_url still override these. -->
+    <string name="config_captive_portal_http_url" translatable="false">http://connect.rom.miui.com/generate_204</string>
+    <string name="config_captive_portal_https_url" translatable="false">https://connect.rom.miui.com/generate_204</string>
+    <string-array name="config_captive_portal_fallback_urls" translatable="false">
+        <item>http://connect.rom.miui.com/generate_204</item>
+    </string-array>
+</resources>

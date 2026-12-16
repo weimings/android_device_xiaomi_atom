@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 weimings <12570243+weimings@users.noreply.github.com>
+     SPDX-License-Identifier: MIT
+-->
+<resources>
+    <!-- MT6873 connsys (MT6635): 2.4 GHz and 5 GHz. Without a vendor Wi-Fi
+         HAL the framework takes the hotspot channels from wificond. -->
+    <bool name="config_wifi5ghzSupport">true</bool>
+    <!-- gen4m is built with VHT80 (CONFIG_MTK_WIFI_VHT80) and without 802.11ax -->
+    <bool name="config_wifi_softap_ieee80211ac_supported">true</bool>
+    <!-- 5 GHz hotspot channels: CN non-DFS channels without 165. On 165
+         hostapd gets an HT40+ secondary channel that does not exist and
+         fails ("Could not select hw_mode and channel"). -->
+    <string name="config_wifiSoftap5gChannelList">36-48,149-161</string>
+</resources>

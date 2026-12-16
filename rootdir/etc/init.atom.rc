@@ -1,6 +1,7 @@
 # Redmi 10X 5G (atom), mainline Linux.
 
 import /vendor/etc/init/hw/init.atom.usb.rc
+import /vendor/etc/init/hw/init.atom.wifi.rc
 
 on early-init
     # Kernel modules shipped in /vendor/lib/modules (panfrost, touch, sensors, ...)
@@ -8,6 +9,7 @@ on early-init
 
 on fs
     mkdir /mnt/vendor/persist 0771 system system
+    mkdir /mnt/vendor/nvdata 0771 system system
     mount_all /vendor/etc/fstab.atom --early
 
 on late-fs

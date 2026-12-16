@@ -4,3 +4,18 @@
 # 音频: CS35L41 扬声器保护 DSP 固件 (Cirrus Logic)
 vendor/firmware/cs35l41-dsp1-spk-prot.bin|406a6c80b1c27a06c3c1c60a03722abad50d5806
 vendor/firmware/cs35l41-dsp1-spk-prot.wmfw|574477bc96de8eab038e3ebfa8844f136bd59c8f
+
+# Wi-Fi (MT6873 connsys, MediaTek): WMT 启动程序 (wmt_loader 探测 consys, wmt_launcher 下载 ROM patch)
+vendor/bin/wmt_launcher|793fd4e198a966a8a0d4e3f3a541018203ef2bbe
+vendor/bin/wmt_loader|aac2922d3bd07e107711cab8895c5d39c28e91f2
+
+# Wi-Fi 固件 (soc2_0, MARGAUX_SOC2_0_E1 2022-07-26) 和配置。
+# soc2_0_ram_bt 虽是蓝牙代码, wmt_launcher 给 connsys 上电时也会读它 (取版本号), 保留。
+vendor/firmware/WIFI_RAM_CODE_soc2_0_3b_1.bin|8c2cd298b7bc6e0f31d168efdc5cb848397059e7
+vendor/firmware/WMT_SOC.cfg|13900e7dea73a90250a5920d8d7c01434273645c
+vendor/firmware/soc2_0_patch_mcu_3b_1_hdr.bin|51f42035d59b410af7d5baa784dd12301c165629
+vendor/firmware/soc2_0_ram_bt_3b_1_hdr.bin|6861bb87aa594c9a58f5a702db1da6c6cd5ccb30
+vendor/firmware/soc2_0_ram_mcu_3b_1_hdr.bin|7389c9900b50737729678345219480ea667f8ed2
+vendor/firmware/soc2_0_ram_wifi_3b_1_hdr.bin|7513f1efd0c17c8c438e5f88f0e960e8ca7a77d7
+vendor/firmware/txpowerctrl.cfg|ccbf6fc9c3e4fc4d5897c99c34d677ebd1571231
+vendor/firmware/wifi.cfg|647407bd553299a9681b44df779e34507528ae85

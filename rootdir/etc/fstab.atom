@@ -11,3 +11,5 @@ vendor                    /vendor      ext4   ro,barrier=1                      
 /dev/block/by-name/misc   /misc        emmc   defaults                                     defaults
 # 原厂 persist (扬声器校准等, 每台手机不同): 只读, noload 不回放日志, 不修改分区
 /dev/block/by-name/persist /mnt/vendor/persist ext4 ro,noatime,nosuid,nodev,noexec,noload wait,nofail
+# 原厂 nvdata (Wi-Fi NVRAM: MAC 地址和射频校准, 每台手机不同): 只读, 同 persist
+/dev/block/by-name/nvdata /mnt/vendor/nvdata ext4 ro,noatime,nosuid,nodev,noexec,noload wait,nofail

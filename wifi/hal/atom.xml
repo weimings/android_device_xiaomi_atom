@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Vendor HAL library for android.hardware.wifi-service (WifiLegacyHalFactory) -->
+<WifiVendorHal version="1">
+    <path>/vendor/lib64/libwifi-hal-atom.so</path>
+    <primary>1</primary>
+</WifiVendorHal>

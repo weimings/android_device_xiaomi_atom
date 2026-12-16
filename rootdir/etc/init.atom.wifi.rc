@@ -1,0 +1,50 @@
+# Redmi 10X 5G (atom): Wi-Fi on the MT6873 connsys (MediaTek WMT + gen4m).
+#
+# Modules (connsys/, TARGET_KERNEL_EXT_MODULES; modprobe loads the
+# dependencies from modules.dep):
+#   btif_drv, connadp       BTIF, WMT build-in adapter
+#   wmt_drv                 connsys common (WMT)
+#   wmt_chrdev_wifi         /dev/wmtWifi (wlan adaptor)
+#   wlan_drv_gen4m          Wi-Fi driver (gen4m, SOC2_2X2)
+# Userspace from stock: wmt_loader probes connsys and sets
+# vendor.connsys.driver.ready; wmt_launcher hands the ROM patches to WMT and
+# powers connsys on. Same order as the stock init_connectivity.rc,
+# init.wmt_drv.rc and init.wlan_drv.rc.
+
+on late-fs
+    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor/lib/modules wmt_drv
+    start wmt_loader
+    start wmt_launcher
+
+on property:vendor.connsys.driver.ready=yes
+    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor/lib/modules wlan_drv_gen4m
+
+on post-fs-data
+    mkdir /data/vendor/wifi 0770 wifi wifi
+    mkdir /data/vendor/wifi/wpa 0770 wifi wifi
+    mkdir /data/vendor/wifi/wpa/sockets 0770 wifi wifi
+    start vendor.atom-wifi-on
+
+# Stock runs these as system. Here they run as root: wmt_loader opens
+# /dev/wmtdetect right after modprobe, before ueventd may have changed the
+# owner of the new node (verified by hand as root only).
+service wmt_loader /vendor/bin/wmt_loader
+    user root
+    group root system
+    oneshot
+    disabled
+
+# The launcher keeps running: WMT asks it for the patches again after a
+# connsys reset. It replaces the -p path with "/vendor/firmware" (without a
+# terminating NUL), so the firmware must be in /vendor/firmware.
+service wmt_launcher /vendor/bin/wmt_launcher -p /vendor/firmware/ -o 1
+    user root
+    group root system
+    disabled
+
+# NVRAM and Wi-Fi power on (atom-wifi-on.sh)
+service vendor.atom-wifi-on /vendor/bin/atom-wifi-on.sh
+    user root
+    group root wifi
+    oneshot
+    disabled

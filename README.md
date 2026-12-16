@@ -27,7 +27,7 @@ drm_hwcomposer、minigbm。没有 TEE、基带和相机，不适合日常使用�
 | 亮度调节 | 可用 | 面板 DCS 背光（0x51，0 到 1023）。亮度条位置与面板级别一致，最低 1%（级别 10），见 `configs/displayconfig/display_port_0.xml` |
 | 深度休眠、省电 | 不可用 | init.atom.rc 持有 `atom_bringup` wake_lock，系统不进入深度休眠；CPU 空闲状态（cpuidle）未开启 |
 | 蓝牙 | 不可用 | 没有 HAL，相关进程反复崩溃 |
-| Wi-Fi | 不可用 | 主线缺少 connsys（BTIF/WMT/gen4m）驱动 |
+| Wi-Fi | 可用 | 扫描 2.4G/5G，连接网络（已测 2.4G）；热点 2.4G/5G，可与 Wi-Fi 同时开。驱动来自 Motorola 的 MediaTek 开源仓库（BTIF、WMT、gen4m），见 [connsys/README.md](connsys/README.md) |
 | 基带（通话、短信、移动数据） | 不可用 | |
 | 相机、指纹 | 不可用 | |
 | 传感器 | 未接入 | 内核里 BMI220 可用，Android 没有传感器 HAL |
@@ -54,6 +54,10 @@ LK 只接受带原厂 DTB 的 header v2 boot.img，并且会改写 DTB。所以 
 |---|---|---|
 | device/xiaomi/atom | https://github.com/weimings/android_device_xiaomi_atom | atom-lineage-24.0-dev |
 | kernel/xiaomi/atom | https://github.com/weimings/android_kernel_xiaomi_atom | atom-7.3.8-dev |
+| kernel/xiaomi/atom-modules/kernel_device_modules-6.1 | https://github.com/weimings/kernel-kernel_device_modules-6.1（BTIF） | atom-kernel-7.3.8-dev |
+| kernel/xiaomi/atom-modules/connectivity-common | https://github.com/weimings/vendor-mediatek-kernel_modules-connectivity-common（WMT） | atom-kernel-7.3.8-dev |
+| kernel/xiaomi/atom-modules/wlan-adaptor | https://github.com/weimings/vendor-mediatek-kernel_modules-connectivity-wlan-adaptor | atom-kernel-7.3.8-dev |
+| kernel/xiaomi/atom-modules/wlan-gen4m | https://github.com/weimings/vendor-mediatek-kernel_modules-connectivity-wlan-core-gen4m | atom-kernel-7.3.8-dev |
 | external/minigbm | AOSP 原仓库，打上 `patches/external/minigbm/` 的补丁 | android-17.0.0_r1 |
 | build/make、vendor/lineage | LineageOS 原仓库，打上 `patches/build/make/`、`patches/vendor/lineage/` 的补丁（可选，加快增量整编） | lineage-24.0 |
 | Mesa（不在源码树里） | https://github.com/weimings/mesa-panvk-g57 | atom-kernel-7.3.8-dev |
@@ -76,12 +80,31 @@ gralloc 放弃 DRM master，父提交和应用方法见 [patches/external/minigb
            remote="weimings" revision="atom-lineage-24.0-dev" />
   <project path="kernel/xiaomi/atom" name="android_kernel_xiaomi_atom"
            remote="weimings" revision="atom-7.3.8-dev" />
+
+  <!-- connsys (Wi-Fi) 驱动, 见 connsys/README.md -->
+  <project path="kernel/xiaomi/atom-modules/kernel_device_modules-6.1"
+           name="kernel-kernel_device_modules-6.1"
+           remote="weimings" revision="atom-kernel-7.3.8-dev" clone-depth="1" />
+  <project path="kernel/xiaomi/atom-modules/connectivity-common"
+           name="vendor-mediatek-kernel_modules-connectivity-common"
+           remote="weimings" revision="atom-kernel-7.3.8-dev" />
+  <project path="kernel/xiaomi/atom-modules/wlan-adaptor"
+           name="vendor-mediatek-kernel_modules-connectivity-wlan-adaptor"
+           remote="weimings" revision="atom-kernel-7.3.8-dev" />
+  <project path="kernel/xiaomi/atom-modules/wlan-gen4m"
+           name="vendor-mediatek-kernel_modules-connectivity-wlan-core-gen4m"
+           remote="weimings" revision="atom-kernel-7.3.8-dev" />
 </manifest>
 ```
 
+connsys 驱动：编译时 `connsys/extract-sources.sh` 自动从这 4 个仓库取出需要的源码，组装到
+`kernel/xiaomi/atom-modules/connsys/`（临时目录，每次编译刷新，不要在里面改代码）。`source build/envsetup.sh` 时
+设备树的 `vendorsetup.sh` 会创建组装目录，并在它和这 4 个仓库里放空的 `.find-ignore`（不提交），
+让编译系统不读其中厂商的 Android.mk/Android.bp（见 [connsys/README.md](connsys/README.md)）。
+
 ## 编译
 
-1. 同步 LineageOS 24（分支 lineage-24.0）和上面的 local manifest。
+1. 同步 LineageOS 24（分支 lineage-24.0）和上面的 local manifest。主机除了 LineageOS 要求的工具，还需要 `rsync`（connsys 源码提取用）。
 2. 给 external/minigbm 打补丁：
 
    ```
@@ -98,7 +121,7 @@ gralloc 放弃 DRM master，父提交和应用方法见 [patches/external/minigb
    cd build/make && git am ../../device/xiaomi/atom/patches/build/make/*.patch && cd ../..
    cd vendor/lineage && git am ../../device/xiaomi/atom/patches/vendor/lineage/*.patch && cd ../..
    ```
-3. 提取闭源文件。目前只需要 CS35L41 功放固件（见 `proprietary-files.txt`）：
+3. 提取闭源文件：CS35L41 功放固件，connsys 的 WMT 程序（wmt_loader、wmt_launcher）和 Wi-Fi 固件（见 `proprietary-files.txt`）：
 
    ```
    cd device/xiaomi/atom
@@ -158,8 +181,10 @@ fastboot reboot
 - `AndroidProducts.mk`、`BoardConfig.mk`、`device.mk`、`lineage_atom.mk`：Apache-2.0（与 LineageOS 一致）。
 - `overlay/`、`mesa/` 的脚本和模板、`extract-lk-dtb.sh`：MIT，见文件头。
   `mesa/android-aarch64.ini.in` 的写法取自 Mesa `docs/android.rst`（MIT）。
+- `connsys/`（connsys 内核模块的编译入口、兼容头文件、源码提取脚本）：GPL-2.0，见 `connsys/COPYING`；
+  其中 `connsys/Android.mk` 为 Apache-2.0。`vendorsetup.sh`：Apache-2.0。
 - 没有许可头的文件（`rootdir/`、`shim/`、`sepolicy/`、`configs/manifest.xml`、
-  `configs/media/media_codecs.xml`、`mesa/atom-mesa.mk`、各 README 等）：MIT。
+  `configs/media/media_codecs.xml`、`configs/wifi/`、`mesa/atom-mesa.mk`、各 README 等）：MIT。
 
 来自别人的文件，保留原版权：
 

@@ -31,6 +31,8 @@ PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/rootdir/bin/atom-pstore-save.sh:$(TARGET_COPY_OUT_VENDOR)/bin/atom-pstore-save.sh \
     $(DEVICE_PATH)/rootdir/bin/atom-audio-route.sh:$(TARGET_COPY_OUT_VENDOR)/bin/atom-audio-route.sh \
     $(DEVICE_PATH)/rootdir/etc/init.atom.usb.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.atom.usb.rc \
+    $(DEVICE_PATH)/rootdir/etc/init.atom.wifi.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.atom.wifi.rc \
+    $(DEVICE_PATH)/rootdir/bin/atom-wifi-on.sh:$(TARGET_COPY_OUT_VENDOR)/bin/atom-wifi-on.sh \
     $(DEVICE_PATH)/rootdir/etc/ueventd.atom.rc:$(TARGET_COPY_OUT_VENDOR)/etc/ueventd.rc
 
 # Kernel modules are loaded from the vendor partition (init.atom.rc);
@@ -56,9 +58,11 @@ $(call inherit-product, vendor/xiaomi/atom-mesa/atom-mesa.mk)
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/configs/displayconfig/display_port_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/displayconfig/display_port_0.xml
 
-# Resource overlays: navigation bar, notch, rounded corners (stock values)
+# Resource overlays: navigation bar, notch, rounded corners (stock values);
+# connectivity check servers reachable in China (AtomNetworkStackOverlay)
 PRODUCT_PACKAGES += \
     AtomFrameworksOverlay \
+    AtomNetworkStackOverlay \
     AtomSystemUIOverlay
 
 PRODUCT_PACKAGES += \
@@ -92,6 +96,36 @@ PRODUCT_PACKAGES += \
     android.hardware.usb.gadget-service.example \
     android.hardware.vibrator-service.example \
     android.hardware.lights-service.example
+
+# Wi-Fi: MT6873 connsys, Motorola gen4m driver (kernel/xiaomi/atom-modules).
+# Wi-Fi HAL: AOSP android.hardware.wifi-service with libwifi-hal-atom
+# (wifi/hal: interface list, ap0 for the hotspot, country code). STA on
+# wlan0 and the hotspot on ap0 can run at the same time.
+# atom-wifi-on.sh switches the Wi-Fi function on at boot.
+PRODUCT_PACKAGES += \
+    AtomWifiOverlay \
+    android.hardware.wifi-service \
+    libwifi-hal-atom \
+    hostapd \
+    wpa_supplicant
+
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/configs/wifi/wpa_supplicant.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/wpa_supplicant.conf \
+    $(DEVICE_PATH)/configs/wifi/wpa_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/wpa_supplicant_overlay.conf \
+    $(DEVICE_PATH)/configs/wifi/p2p_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/p2p_supplicant_overlay.conf \
+    frameworks/native/data/etc/android.hardware.wifi.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.wifi.xml \
+    frameworks/native/data/etc/android.hardware.wifi.direct.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.wifi.direct.xml
+
+# cfg80211 regulatory database (mainline cfg80211 loads it from the
+# firmware path; signed by the key the kernel trusts)
+PRODUCT_COPY_FILES += \
+    external/wireless-regdb/regulatory.db:$(TARGET_COPY_OUT_VENDOR)/firmware/regulatory.db \
+    external/wireless-regdb/regulatory.db.p7s:$(TARGET_COPY_OUT_VENDOR)/firmware/regulatory.db.p7s
+
+PRODUCT_VENDOR_PROPERTIES += \
+    wifi.interface=wlan0 \
+    wifi.direct.interface=p2p0 \
+    ro.vendor.wifi.sap.interface=ap0
 
 # Permissions
 PRODUCT_COPY_FILES += \
